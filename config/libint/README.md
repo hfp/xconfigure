@@ -26,7 +26,7 @@ To use the Intel Compiler instead (`../libint/<arch>/icx`):
 cmake --build build-<arch>-icx --target install -j $(nproc)
 ```
 
-Here, `<arch>` names the target as determined by the compiler (e.g., `sapphirerapids` or `neoverse-v2`), which allows to share the folder structure among different systems (`XCFG_ARCH` overrides the name). The build relies on CMake and Python (Fortran interface). Neither Boost nor Eigen is necessary since the C++ API is not built. Code is generated for the system running the script (`-march=native`, `-mcpu=native` on Arm, or `-xHost`), i.e., a build system matching the target system is assumed.
+Here, `<arch>` names the target as determined by the compiler (e.g., `sapphirerapids` or `neoverse-v2`), which allows to share the folder structure among different systems (`XCFG_ARCH` overrides the name). `XCFG_TARGET` selects a target other than the system running the script, e.g., `XCFG_TARGET=x86-64-v3` for binaries shared among different x86-64 systems or built into a container image. The build relies on CMake and Python (Fortran interface). Neither Boost nor Eigen is necessary since the C++ API is not built. Code is generated for the system running the script (`-march=native`, `-mcpu=native` on Arm, or `-xHost`) unless `XCFG_TARGET` names another target, i.e., a build system matching the target system is assumed otherwise.
 
 An optional first argument ("tagname") changes the name of the build and installation folder, e.g., `./configure-libint.sh gnu-test` installs into `../libint/<arch>/gnu-test`. Further arguments are passed to CMake.
 

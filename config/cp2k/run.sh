@@ -56,8 +56,10 @@ if [ ! "${EXE}" ]; then
   EXE=$(first_file "${ROOT}/exe/${CP2K_BUILD:-Linux-x86-64-intelx}/cp2k.${VERSION}" "${PWD}/build/${BIN}")
 fi
 if [ ! "${EXE}" ]; then
-  # target name as determined by configure-cp2k*.sh, XCFG_ARCH overrides
-  if [ "aarch64" = "$(uname -m)" ]; then TARGET="-mcpu=native"; else TARGET="-march=native -mtune=native"; fi
+  # target name as determined by configure-cp2k*.sh (XCFG_TARGET as given there), XCFG_ARCH overrides
+  if [ "aarch64" = "$(uname -m)" ]; then TARGET="-mcpu=${XCFG_TARGET:-native}";
+  elif [ "${XCFG_TARGET}" ]; then TARGET="-march=${XCFG_TARGET}";
+  else TARGET="-march=native -mtune=native"; fi
   # shellcheck disable=SC2086
   ARCH=${XCFG_ARCH:-$(echo | gcc ${TARGET} -x c -E -v - 2>&1 | grep -m1 "/cc1 " | grep -o -E " -m(cpu|arch)=[^ +]*" | head -n1 | cut -d= -f2)}
   ARCH=${ARCH:-$(uname -m)}
@@ -115,6 +117,7 @@ the launcher's version), or srun if there is no such launcher.
 Environment:
   CP2K_VERSION=psmp      Kind of executable (cp2k.psmp), e.g., ssmp or pdbg
   CP2K_BUILD=<name>      Build folder, flavor (e.g., gnu-gpu), or tagname
+  XCFG_TARGET=<target>   Target the build was configured for (e.g., x86-64-v3)
   XCFG_ARCH=<arch>       Target name instead of the compiler's (gcc)
   CP2K_DATA_DIR=<path>   Data directory (default: CP2K's root directory/data)
   MAXNT=1                Threads per core

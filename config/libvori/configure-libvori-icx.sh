@@ -12,8 +12,9 @@
 
 if [ "" = "$1" ]; then PRFX=icx; else PRFX=$1; shift; fi
 HERE=$(cd "$(dirname "$0")" && pwd -P)
-# target flags and their name (e.g., sapphirerapids), XCFG_ARCH overrides
-TARGET="-xHost"
+# target flags and their name (e.g., sapphirerapids): XCFG_TARGET selects a target other than
+# this system (e.g., x86-64-v3), XCFG_ARCH overrides the name
+if [ "${XCFG_TARGET}" ]; then TARGET="-march=${XCFG_TARGET}"; else TARGET="-xHost"; fi
 # shellcheck disable=SC2086
 ARCH=${XCFG_ARCH:-$(echo | icx ${TARGET} -x c -c -o /dev/null - -### 2>&1 | grep -o -E '"-target-cpu" "[^"]*"' | head -n1 | cut -d'"' -f4)}
 ARCH=${ARCH:-$(uname -m)}
